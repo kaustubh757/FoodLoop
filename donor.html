@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FoodLoop | Donate Food</title>
+
+<style>
+/* ---------------- Floating Glass Navbar ---------------- */
+header.floating-navbar {
+  position: fixed;
+  top: 15px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 92%;
+  padding: 15px 30px;
+  background: rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(12px);
+  border-radius: 16px;
+  box-shadow: 0 6px 25px rgba(0,0,0,0.15);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  z-index: 2000;
+}
+
+header .logo {
+  font-size: 26px;
+  font-weight: 700;
+  color: #2E8B57;
+}
+
+header nav a {
+  margin-left: 22px;
+  text-decoration: none;
+  font-size: 16px;
+  color: #2E8B57;
+  font-weight: 600;
+  position: relative;
+}
+
+header nav a::after {
+  content: "";
+  position: absolute;
+  width: 0%;
+  height: 3px;
+  left: 0;
+  bottom: -6px;
+  background: #2E8B57;
+  transition: 0.3s;
+}
+
+header nav a:hover::after,
+header nav a.active::after {
+  width: 100%;
+}
+
+/* ---------------- Layout ---------------- */
+body {
+  font-family: Arial, sans-serif;
+  background: #f5f5f5;
+  padding-top: 120px;
+  margin: 0;
+}
+
+.form-section {
+  max-width: 900px;
+  margin: 30px auto;
+  padding: 25px;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.1);
+}
+
+.donor-form label {
+  font-weight: bold;
+  margin-top: 10px;
+  display: block;
+}
+
+.donor-form input,
+.donor-form textarea {
+  width: 100%;
+  padding: 10px;
+  margin-top: 6px;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+}
+
+.donor-form textarea {
+  min-height: 90px;
+}
+
+.donor-form button {
+  width: 100%;
+  padding: 14px;
+  margin-top: 20px;
+  font-size: 16px;
+  background: #2E8B57;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+</style>
+</head>
+
+<body>
+
+<header class="floating-navbar">
+  <div class="logo">FoodLoop</div>
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="donor.html" class="active">Donate Food</a>
+    <a href="ngo-login.html">NGO Login</a>
+    <a href="volunteer.html">Volunteer</a>
+    <a href="contact.html">Contact</a>
+  </nav>
+</header>
+
+<section class="form-section">
+<h2>Donate Surplus Food</h2>
+
+<form class="donor-form" id="donorForm">
+
+  <label>Donor / Restaurant Name</label>
+  <input type="text" id="donor" required>
+
+  <label>Food Description</label>
+  <textarea id="food" required></textarea>
+
+  <label>Pickup Address</label>
+  <textarea id="address" required></textarea>
+
+  <label>Pickup Time</label>
+  <input type="datetime-local" id="pickupTime" required>
+
+  <button type="submit">Submit Donation</button>
+
+</form>
+</section>
+
+<script>
+document.getElementById("donorForm").addEventListener("submit", function(e){
+  e.preventDefault();
+
+  const donation = {
+    donor: document.getElementById("donor").value,
+    food: document.getElementById("food").value,
+    address: document.getElementById("address").value,
+    pickupTime: document.getElementById("pickupTime").value,
+    assigned: false   // IMPORTANT for volunteer page
+  };
+
+  const donations = JSON.parse(localStorage.getItem("donations") || "[]");
+  donations.push(donation);
+  localStorage.setItem("donations", JSON.stringify(donations));
+
+  alert("Donation submitted successfully!");
+  this.reset();
+});
+</script>
+
+</body>
+</html>

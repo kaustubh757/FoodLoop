@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FoodLoop | NGO Login</title>
+
+<link rel="stylesheet" href="style.css">
+
+<style>
+/* Floating Navbar */
+header.floating-navbar {
+  position: fixed;
+  top: 15px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 92%;
+  padding: 15px 30px;
+  background: rgba(255,255,255,0.18);
+  backdrop-filter: blur(12px);
+  border-radius: 16px;
+  box-shadow: 0 6px 25px rgba(0,0,0,0.15);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  z-index: 2000;
+}
+
+header .logo {
+  font-size: 26px;
+  font-weight: 700;
+  color: #2E8B57;
+}
+
+header nav a {
+  margin-left: 22px;
+  text-decoration: none;
+  font-size: 16px;
+  color: #2E8B57;
+  font-weight: 600;
+  position: relative;
+}
+
+header nav a::after {
+  content:"";
+  position:absolute;
+  width:0%;
+  height:3px;
+  left:0;
+  bottom:-6px;
+  background:#2E8B57;
+  transition:0.3s;
+}
+
+header nav a:hover::after,
+header nav a.active::after {
+  width:100%;
+}
+
+/* Layout */
+body {
+  background:#f4f4f4;
+  font-family:Arial, sans-serif;
+  margin:0;
+  padding-top:120px;
+}
+
+.container {
+  max-width:900px;
+  margin:40px auto;
+  padding:25px;
+  background:#fff;
+  border-radius:10px;
+}
+
+.login-box input {
+  width:100%;
+  padding:12px;
+  margin-top:10px;
+  border-radius:6px;
+  border:1px solid #ccc;
+}
+
+.login-box button {
+  width:100%;
+  padding:12px;
+  background:#2E8B57;
+  color:white;
+  border:none;
+  border-radius:6px;
+  margin-top:15px;
+  cursor:pointer;
+}
+
+.dashboard {
+  display:none;
+}
+
+.donation-card {
+  padding:15px;
+  border:1px solid #ddd;
+  border-radius:6px;
+  margin-top:15px;
+  background:#fafafa;
+}
+
+.btn-row {
+  display:flex;
+  gap:10px;
+  margin-top:10px;
+}
+
+.accept-btn {
+  background:#2E8B57;
+  color:white;
+  border:none;
+  padding:10px;
+  border-radius:6px;
+  flex:1;
+}
+
+.reject-btn {
+  background:#c62828;
+  color:white;
+  border:none;
+  padding:10px;
+  border-radius:6px;
+  flex:1;
+}
+
+/* Popup */
+.popup {
+  display:none;
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,0.35);
+  justify-content:center;
+  align-items:center;
+  z-index:5000;
+}
+
+.popup-box {
+  background:#fff;
+  padding:25px;
+  border-radius:12px;
+  width:320px;
+  text-align:center;
+  border-top:5px solid #2E8B57;
+}
+
+.popup-box.error {
+  border-color:#c62828;
+}
+
+.popup-box button {
+  margin-top:12px;
+  padding:10px 20px;
+  border:none;
+  border-radius:6px;
+  background:#2E8B57;
+  color:white;
+  cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+
+<header class="floating-navbar">
+  <div class="logo">FoodLoop</div>
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="donor.html">Donate Food</a>
+    <a href="ngo-login.html" class="active">NGO Login</a>
+    <a href="volunteer.html">Volunteer</a>
+    <a href="contact.html">Contact</a>
+  </nav>
+</header>
+
+<div class="container">
+
+  <!-- Login -->
+  <div class="login-box" id="loginBox">
+    <h2>NGO Login</h2>
+    <input type="text" id="ngoName" placeholder="NGO Name">
+    <input type="password" id="ngoPass" placeholder="Password (demo: 1234)">
+    <button onclick="ngoLogin()">Login</button>
+  </div>
+
+  <!-- Dashboard -->
+  <div class="dashboard" id="dashboard">
+    <h2>Active Donations</h2>
+    <div id="donationList"></div>
+  </div>
+
+</div>
+
+<!-- Popup -->
+<div class="popup" id="popup">
+  <div class="popup-box" id="popup-box">
+    <h2 id="popup-title"></h2>
+    <p id="popup-message"></p>
+    <button onclick="closePopup()">OK</button>
+  </div>
+</div>
+
+<script>
+function showPopup(title, message, type="success", autoClose=false) {
+  document.getElementById("popup-title").textContent = title;
+  document.getElementById("popup-message").textContent = message;
+
+  const box = document.getElementById("popup-box");
+  box.classList.toggle("error", type === "error");
+
+  document.getElementById("popup").style.display = "flex";
+
+  if (autoClose) {
+    setTimeout(closePopup, 1800);
+  }
+}
+
+function closePopup() {
+  document.getElementById("popup").style.display = "none";
+}
+
+/* LOGIN */
+function ngoLogin() {
+  const name = ngoName.value.trim();
+  const pass = ngoPass.value.trim();
+
+  if (!name || !pass) {
+    showPopup("Error", "Please enter all details.", "error");
+    return;
+  }
+
+  if (pass !== "1234") {
+    showPopup("Access Denied", "Incorrect password.", "error");
+    return;
+  }
+
+  showPopup("Welcome!", `Logged in as ${name}`, "success", true);
+
+  loginBox.style.display = "none";
+  dashboard.style.display = "block";
+
+  loadDonations();
+}
+
+/* LOAD DONATIONS */
+function loadDonations() {
+  donationList.innerHTML = "";
+  const donations = JSON.parse(localStorage.getItem("foodloop_donations") || "[]");
+
+  if (donations.length === 0) {
+    donationList.innerHTML = "<p>No active donations.</p>";
+    return;
+  }
+
+  donations.forEach((d, i) => {
+    donationList.innerHTML += `
+      <div class="donation-card">
+        <h4>${d.donorName}</h4>
+        <p><b>Food:</b> ${d.foodDesc}</p>
+        <p><b>Address:</b> ${d.address}</p>
+        <p><b>Pickup:</b> ${d.pickupTime}</p>
+        <p><b>Phone:</b> ${d.phone}</p>
+        <div class="btn-row">
+          <button class="accept-btn" onclick="acceptDonation(${i})">Accept</button>
+          <button class="reject-btn" onclick="rejectDonation(${i})">Reject</button>
+        </div>
+      </div>
+    `;
+  });
+}
+
+function acceptDonation(i) {
+  let donations = JSON.parse(localStorage.getItem("foodloop_donations") || "[]");
+  donations.splice(i,1);
+  localStorage.setItem("foodloop_donations", JSON.stringify(donations));
+  loadDonations();
+  showPopup("Accepted", "Donation accepted successfully.", "success", true);
+}
+
+function rejectDonation(i) {
+  let donations = JSON.parse(localStorage.getItem("foodloop_donations") || "[]");
+  donations.splice(i,1);
+  localStorage.setItem("foodloop_donations", JSON.stringify(donations));
+  loadDonations();
+  showPopup("Rejected", "Donation rejected.", "error", true);
+}
+</script>
+
+</body>
+</html>
